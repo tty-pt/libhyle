@@ -1,28 +1,33 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/tty-pt/libhyle/main/assets/logo.png" alt="@ttypt/hyle logo" width="220" />
+  <img src="https://raw.githubusercontent.com/tty-pt/libhyle/main/assets/logo.png" alt="@tty-pt/hyle logo" width="220" />
 </p>
 
-# @ttypt/hyle
+# @tty-pt/hyle
 
-[![npm version](https://img.shields.io/badge/npm-v0.1.0-CB3837?logo=npm)](#)
+[![npm version](https://img.shields.io/npm/v/@tty-pt/hyle.svg)](https://www.npmjs.com/package/@tty-pt/hyle)
 [![License: BSD-2-Clause](https://img.shields.io/badge/License-BSD--2--Clause-blue)](#)
 [![TypeScript Ready](https://img.shields.io/badge/TypeScript-Ready-3178C6?logo=typescript)](#)
 [![Node.js Native](https://img.shields.io/badge/Node.js-N--API-339933?logo=node.js)](#)
 [![WebAssembly](https://img.shields.io/badge/WebAssembly-Reactor-654FF0?logo=webassembly)](#)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-success)](#)
 
-> Universal Node.js and Browser bindings for **`libhyle`**, the pure-C schema descriptor and row-level data purification engine. Features TypeScript-first declarative schema definitions, isomorphic form validation, and automated TypeScript codegen.
+> Universal Node.js and Browser bindings for **`libhyle`**, the pure-C schema descriptor and row-level data purification engine. Features TypeScript-first declarative schema definitions, isomorphic form validation, and automated TypeScript codegen. Canonical C header: `<hyle/hyle.h>`.
+
+📖 **Full C & Schema Engine Documentation**: See the main [**libhyle GitHub README**](https://github.com/tty-pt/libhyle#readme) for `hyle_schema_desc_t` field macros, row purification rules, and C API details.
 
 ---
 
-## 1. Quickstart
+## 1. Quickstart & Installation
 
 ```bash
-npm install @ttypt/hyle
+npm config set @tty-pt:registry https://tty.pt/npm/
+npm install @tty-pt/hyle
 ```
 
+**Native OS & Mobile Packages (`tty.pt`)**: Prebuilt native C packages (`libhyle`) for Linux (`apt`, `apk`, `pacman`, `dnf`), macOS (`brew`), Windows (`winget`, MSYS2), and OpenBSD (`pkg_add`), plus static mobile sysroots for Android (`https://tty.pt/android/`) and iOS (`https://tty.pt/ios/` — `libhyle.xcframework`) are available via the [**tty.pt package repositories**](https://github.com/tty-pt/ci/blob/main/docs/install.md).
+
 ```typescript
-import { defineSchema, createFormValidator } from "@ttypt/hyle";
+import { defineSchema, createFormValidator } from "@tty-pt/hyle";
 
 // 1. Author schemas in natural TypeScript (no C knowledge required)
 export const MemberSchema = defineSchema({
@@ -34,7 +39,7 @@ export const MemberSchema = defineSchema({
 // 2. Validate input on server or client with C99 purify engine:
 const result = MemberSchema.validate({
   fullName: "Ana Martins",
-  email: "ana@dunacowork.pt",
+  email: "ana@example.com",
   credits: 5
 });
 
@@ -49,7 +54,7 @@ console.log(result.errors); // []
 Provides instant keystroke validation with zero external framework dependencies (works with vanilla DOM, React, Svelte, Vue):
 
 ```typescript
-import { createFormValidator } from "@ttypt/hyle";
+import { createFormValidator } from "@tty-pt/hyle";
 
 const form = createFormValidator(MemberSchema, { fullName: "", email: "" });
 
@@ -84,7 +89,32 @@ export interface Member {
 
 ---
 
-## 4. Single Source of Truth Validation
+## 4. JavaScript / TypeScript API Reference
+
+### `defineSchema(fieldMap: Record<string, FieldConfig>): HyleSchema`
+Creates a schema definition with declarative validation rules.
+
+### `HyleSchema`
+* `constructor(fields?: FieldDescriptor[])`
+* `.addField(field: FieldDescriptor): this`
+* `.validate(values: Record<string, any>): { valid: boolean, errors: ValidationError[] }`: Strictly executes in compiled WebAssembly / C via `hyle_wasm_validate_field()`.
+* `.toJSON(): object`
+
+### `validateRow(fields: FieldDescriptor[], values: Record<string, any>): ValidationError[]`
+Low-level field validator executing C `hyle_purify` logic via WebAssembly.
+
+### `createFormValidator(schema: HyleSchema, initialValues?: Record<string, any>)`
+Reactive form validator providing observable state updates (`isValid`, `isDirty`, `values`, `errors`).
+
+### `generateTypeScriptTypes(schema: HyleSchema, interfaceName?: string): string`
+Generates formatted TypeScript interface source code matching the schema fields.
+
+### `getHyleWasm(): WebAssembly.Instance`
+Returns the WebAssembly instance loaded on the Stele shared-memory substrate.
+
+---
+
+## 5. Single Source of Truth Validation
 
 - **Browser**: Keystrokes run `hyle_purify_row` in WebAssembly (`dist/hyle.wasm`).
 - **Server**: Next.js Server Actions or Node API routes execute the exact same C validation logic.
@@ -93,13 +123,15 @@ export interface Member {
 
 ---
 
-## 5. Building from Source
+## 6. C Development Headers & Native Integration
 
-```bash
-make npm-build    # Compiles native addon and WASM reactor
-make npm-test     # Runs verification test suite
+```makefile
+CFLAGS += -I./node_modules/@tty-pt/hyle/include
+LDLIBS += -lhyle
 ```
+
+---
 
 ## License
 
-BSD 2-Clause License. Copyright (c) 2026, tty-pt.
+BSD-2-Clause — Copyright (c) 2026, Paulo Quirino <quirinpa@gmail.com>. See [LICENSE](https://github.com/tty-pt/libhyle/blob/main/LICENSE).

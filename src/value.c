@@ -136,40 +136,25 @@ hyle_val_t hyle_val_map_get(hyle_ctx_t *ctx, hyle_val_t map,
 	return hyle_val_string(ctx, val);
 }
 
+#include <ttypt/iso_json.h>
+
 /* ---- JSON serialization ---- */
 
 static char *json_escape(const char *s)
 {
 	size_t len = strlen(s);
-	size_t cap = len * 2 + 3;
+	size_t cap = len * 6 + 3;
 	char *out = (char *)malloc(cap);
 	if (!out)
 		return NULL;
 
-	out[0] = '"';
-	size_t j = 1;
-	for (size_t i = 0; s[i]; i++) {
-		unsigned char c = (unsigned char)s[i];
-		switch (c) {
-		case '"':  out[j++] = '\\'; out[j++] = '"';  break;
-		case '\\': out[j++] = '\\'; out[j++] = '\\'; break;
-		case '\n': out[j++] = '\\'; out[j++] = 'n';  break;
-		case '\t': out[j++] = '\\'; out[j++] = 't';  break;
-		case '\r': out[j++] = '\\'; out[j++] = 'r';  break;
-		default:
-			if (c < 0x20) {
-				char buf[8];
-				snprintf(buf, sizeof(buf), "\\u%04x", c);
-				for (int k = 0; buf[k]; k++)
-					out[j++] = buf[k];
-			} else {
-				out[j++] = c;
-			}
-			break;
-		}
+	iso_json_w_t w;
+	iso_json_w_init(&w, out, cap);
+	iso_json_str(&w, s);
+	if (w.err) {
+		free(out);
+		return NULL;
 	}
-	out[j++] = '"';
-	out[j] = '\0';
 	return out;
 }
 

@@ -4,7 +4,7 @@
 
 # libhyle
 
-[![npm](https://img.shields.io/badge/npm-@ttypt/hyle-CB3837?logo=npm)](npm/README.md)
+[![npm](https://img.shields.io/badge/npm-@tty--pt/hyle-CB3837?logo=npm)](npm/README.md)
 [![C99](https://img.shields.io/badge/C-C99-555?logo=c)](#)
 [![BSD-2-Clause](https://img.shields.io/badge/License-BSD--2--Clause-blue)](#)
 [![No UI / transport deps](https://img.shields.io/badge/UI%2Ftransport-none-brightgreen)](#)
@@ -81,7 +81,9 @@ cc catalog_demo.c $(pkg-config --cflags --libs hyle) -o catalog_demo
 | **Reference** | `HYLE_FIELD_REF` | Foreign key referencing another dataset's primary key |
 | **Blob** | `HYLE_FIELD_BLOB` | Raw opaque binary data with length prefix |
 
-*Attributes: `.required = 1` (must be present on write), `.writable = 1` (editable by user), `.searchable = 1` (lexically indexed for `q=` queries).*
+*Attributes: `.required = 1` (must be present on write), `.writable = 1` (editable by user), `.searchable = 1` (lexically indexed for `q=` queries), `.search_weight = N` (optional custom field relevance multiplier for search ranking; primary display fields `title`, `name`, `id` automatically receive boosted precision tiers).*
+
+*Design System Styles: `htdocs/hyle.css` provides canonical stylesheet rules for Hyle data tables, filters, forms, and pickers.*
 
 ---
 
@@ -102,24 +104,26 @@ cc catalog_demo.c $(pkg-config --cflags --libs hyle) -o catalog_demo
 ## 5. Installation & Build
 
 ### Prebuilt Packages
-Prebuilt packages are distributed on tty.pt for Linux (APT / Alpine / Arch / Fedora-RHEL), macOS (Homebrew), Windows (winget / MSYS2), and OpenBSD. Follow the [installation instructions](https://github.com/tty-pt/ci/blob/main/docs/install.md) and use **libhyle** as the package name.
+Prebuilt packages are distributed on tty.pt for Linux (APT / Alpine / Arch / Fedora-RHEL), macOS (Homebrew), Windows (winget / MSYS2), and OpenBSD, and mobile static sysroots for Android (`https://tty.pt/android/` — `arm64-v8a`, `armeabi-v7a`, `x86_64`) and iOS (`https://tty.pt/ios/` — `libhyle.xcframework`). Follow the [installation instructions](https://github.com/tty-pt/ci/blob/main/docs/install.md) and use **libhyle** as the package name.
 
 ### Build from Source
+Building from source requires `libstele` (for `<ttypt/iso_json.h>` JSON value parsing and the shared `ttypt/include.mk` build rules), `libcorm`, and `liblemma`:
+
 ```sh
-make                  # builds lib/libhyle.so
+make                  # builds lib/libhyle.so and lib/libhyle.a
 make test             # run unit, query, and validation tests
-sudo make install     # install headers and library to system
+sudo make install     # install headers, library, hyle.css, and hyle.pc to system
 ```
 
 ---
 
-## 6. JavaScript & WebAssembly Bindings (@ttypt/hyle)
+## 6. JavaScript & WebAssembly Bindings (@tty-pt/hyle)
 
 Official Node.js and Browser WebAssembly bindings are colocated in [`npm/`](npm/README.md):
 - **TypeScript-First Schemas**: Author schemas in natural TypeScript with `defineSchema` without touching C, executing through the C99 `hyle_purify_row` engine under the hood.
 - **Framework-Agnostic Reactive Form Controller**: Instant keystroke validation with dirty/validity state tracking for vanilla DOM, React, Svelte, or Vue.
 - **CLI Codegen (`hyle-to-ts`)**: Automatically generate exact TypeScript interfaces from shared JSON/C schemas.
-- **C Development Headers**: Install via `npm install @ttypt/hyle` and consume headers from `node_modules/@ttypt/hyle/include`.
+- **C Development Headers**: Install via `npm install @tty-pt/hyle` (from npm or `https://tty.pt/npm/`) and consume headers from `node_modules/@tty-pt/hyle/include`.
 
 👉 *For complete TypeScript usage, reactive form guides, and API reference, see [npm/README.md](npm/README.md).*
 
