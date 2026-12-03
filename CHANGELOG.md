@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-03
+
+- **Consolidated Major Release (`v2.0.0`, `@tty-pt/hyle` `1.7.5` parity)**:
+  - Consolidated the Layer-0 `libstele/mk` build modernization, zero-allocation `<ttypt/iso_json.h>` JSON tokenizer migration, compact `1.8 KB` `hyle.wasm` runtime, bundled `htdocs/hyle.css`, and Android/iOS mobile static library targets into the `v2.0.0` release tag (`dfa786c`).
+
 ## [1.7.5] - 2026-12-01
 - **Mobile Static Libraries (`android-lib` + `ios-lib`) (`.github/workflows/ci.yml`)**:
   - Enabled Android (`arm64-v8a`, `x86_64`) and iOS (`arm64` device/simulator + `libhyle.xcframework.zip`) static library packaging and publishing (`f53e619`, `6ea2d9b`).
